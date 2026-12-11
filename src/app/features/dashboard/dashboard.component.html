@@ -18,6 +18,7 @@
            <h2>Welcome to Your Dashboard</h2>
            @if (currentUser(); as user) {
                <p>You are logged in as <strong>{{ user.email }}</strong></p>
+               <p>Your role: <strong>{{ user.role }}</strong></p>
                <p>Account created: {{ user.createdAt | date:'medium' }}</p>
            }
        </div>

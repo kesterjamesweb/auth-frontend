@@ -1,0 +1,269 @@
+
+<div class="user-management">
+
+  <div class="page-heading">
+    <div>
+      <h1>User Management</h1>
+      <p>Create, organize, update, and manage user accounts.</p>
+    </div>
+
+    <button class="primary-button" (click)="openCreateForm()">
+      + Create New User
+    </button>
+  </div>
+
+  <!-- MESSAGES -->
+  <div class="alert success" *ngIf="successMessage()">
+    {{ successMessage() }}
+  </div>
+
+  <div class="alert error" *ngIf="errorMessage()">
+    {{ errorMessage() }}
+  </div>
+
+  <!-- USER STATISTICS -->
+  <div class="statistics">
+
+    <div class="stat-card">
+      <span>Total Users</span>
+      <h2>{{ totalUsers }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Active Accounts</span>
+      <h2>{{ users().filter(u => u.isActive).length }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Administrators</span>
+      <h2>{{ users().filter(u => u.role === 'admin').length }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Regular Users</span>
+      <h2>{{ users().filter(u => u.role === 'user').length }}</h2>
+    </div>
+
+  </div>
+
+  <!-- USER FORM -->
+  <div class="form-overlay" *ngIf="showForm()">
+
+    <div class="user-form">
+
+      <div class="form-heading">
+        <h2>{{ editingUserId() ? 'Edit User' : 'Create New User' }}</h2>
+
+        <button class="close-button" (click)="closeForm()">×</button>
+      </div>
+
+      <form (ngSubmit)="saveUser()" #userForm="ngForm">
+
+        <label>Full Name</label>
+        <input
+          type="text"
+          name="name"
+          [(ngModel)]="formData.name"
+          placeholder="Enter full name"
+          minlength="2"
+          maxlength="100"
+          required
+        />
+
+        <label>Email Address</label>
+        <input
+          type="email"
+          name="email"
+          [(ngModel)]="formData.email"
+          placeholder="Enter email address"
+          required
+        />
+
+        <label *ngIf="!editingUserId()">Password</label>
+        <input
+          *ngIf="!editingUserId()"
+          type="password"
+          name="password"
+          [(ngModel)]="formData.password"
+          placeholder="Minimum 8 characters, with a letter and number"
+          minlength="8"
+          required
+        />
+
+        <label>Age</label>
+        <input
+          type="number"
+          name="age"
+          [(ngModel)]="formData.age"
+          placeholder="Enter age"
+          min="13"
+          max="120"
+        />
+
+        <label *ngIf="!editingUserId()">Account Role</label>
+        <select
+          *ngIf="!editingUserId()"
+          name="role"
+          [(ngModel)]="formData.role"
+        >
+          <option value="user">User</option>
+          <option value="admin">Admin</option>
+        </select>
+
+        <div class="form-actions">
+          <button type="button" class="cancel-button" (click)="closeForm()">
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="userForm.invalid"
+          >
+            {{ editingUserId() ? 'Save Changes' : 'Create Account' }}
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+  <!-- USER TABLE -->
+  <div class="table-container">
+
+    <div class="table-heading">
+      <h2>Registered Users</h2>
+
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        placeholder="Search users..."
+        class="search-input"
+      />
+    </div>
+
+    <div *ngIf="loading()" class="loading">
+      Loading users...
+    </div>
+
+    <table *ngIf="!loading()">
+
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>User</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Verification</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let user of filteredUsers">
+
+          <td>#{{ user.id }}</td>
+
+          <td>
+            <strong>{{ user.name }}</strong>
+            <small>Age: {{ user.age ?? 'N/A' }}</small>
+          </td>
+
+          <td>{{ user.email }}</td>
+
+          <td>
+            <select
+              [ngModel]="user.role"
+              (ngModelChange)="changeRole(user, $event)"
+              [ngModelOptions]="{standalone: true}"
+            >
+              <option value="user">User</option>
+              <option value="admin">Admin</option>
+            </select>
+          </td>
+
+          <td>
+            <span
+              class="status"
+              [class.active]="user.isActive"
+              [class.inactive]="!user.isActive"
+            >
+              {{ user.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+
+          <td>
+            <span
+              class="verification"
+              [class.verified]="user.isVerified"
+              [class.unverified]="!user.isVerified"
+            >
+              {{ user.isVerified ? 'Verified' : 'Unverified' }}
+            </span>
+          </td>
+
+          <td>
+            <div class="action-buttons">
+
+              <button class="edit-button" (click)="openEditForm(user)">
+                Edit
+              </button>
+
+              <button
+                class="status-button"
+                (click)="toggleStatus(user)"
+              >
+                {{ user.isActive ? 'Deactivate' : 'Activate' }}
+              </button>
+
+              <button class="delete-button" (click)="deleteUser(user)">
+                Delete
+              </button>
+
+            </div>
+          </td>
+
+        </tr>
+
+        <tr *ngIf="filteredUsers.length === 0">
+          <td colspan="7" class="empty-state">
+            No users found.
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+    <!-- PAGINATION -->
+    <div class="pagination">
+
+      <span>
+        Page {{ currentPage }} of {{ totalPages }}
+      </span>
+
+      <div>
+        <button
+          (click)="previousPage()"
+          [disabled]="currentPage === 1"
+        >
+          Previous
+        </button>
+
+        <button
+          (click)="nextPage()"
+          [disabled]="currentPage >= totalPages"
+        >
+          Next
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

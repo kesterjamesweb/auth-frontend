@@ -1,0 +1,92 @@
+
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="sidebar-brand">
+      <div class="brand-icon">A</div>
+      <div>
+        <h2>Admin Panel</h2>
+        <span>Management System</span>
+      </div>
+    </div>
+
+    <div class="sidebar-menu">
+
+      <p class="menu-label">MAIN MENU</p>
+
+      <a routerLink="/admin/overview"
+         routerLinkActive="active"
+         class="menu-item">
+        <span class="menu-icon">▦</span>
+        <span>Overview</span>
+      </a>
+
+      <a routerLink="/admin/tasks"
+         routerLinkActive="active"
+         class="menu-item">
+        <span class="menu-icon">☑</span>
+        <span>Task Management</span>
+      </a>
+
+      <a routerLink="/admin/users"
+         routerLinkActive="active"
+         class="menu-item">
+        <span class="menu-icon">♙</span>
+        <span>User Management</span>
+      </a>
+
+      <a routerLink="/admin/roles"
+         routerLinkActive="active"
+         class="menu-item">
+        <span class="menu-icon">♜</span>
+        <span>Role Management</span>
+      </a>
+
+    </div>
+
+    <!-- SIDEBAR FOOTER -->
+    <div class="sidebar-footer">
+
+      <div class="user-profile">
+        <div class="user-avatar">
+          {{ currentUser()?.name?.charAt(0) || 'A' }}
+        </div>
+
+        <div class="user-info">
+          <strong>{{ currentUser()?.name }}</strong>
+          <span>Administrator</span>
+        </div>
+      </div>
+
+      <button class="logout-button" (click)="logout()">
+        <span>↪</span>
+        Logout
+      </button>
+
+    </div>
+
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <h2>Welcome to Your Dashboard</h2>
+        <p>Manage your system from one place.</p>
+      </div>
+
+      <div class="topbar-user">
+        {{ currentUser()?.name }}
+      </div>
+    </header>
+
+    <section class="page-content">
+      <router-outlet></router-outlet>
+    </section>
+
+  </main>
+
+</div>

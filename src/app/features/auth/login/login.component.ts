@@ -1,3 +1,4 @@
+
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
@@ -12,12 +13,13 @@ import { AuthService } from '../../../core/services/auth.service';
   styleUrl: './login.component.css'
 })
 export class LoginComponent implements OnInit {
+
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
-  private returnUrl = '/dashboard';
+  private returnUrl = '';
 
   loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -28,10 +30,11 @@ export class LoginComponent implements OnInit {
   error = this.authService.error;
 
   ngOnInit(): void {
-    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/dashboard';
+    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '';
   }
 
   onSubmit(): void {
+
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
@@ -39,13 +42,37 @@ export class LoginComponent implements OnInit {
 
     const { email, password } = this.loginForm.value;
 
-    this.authService.login({ email: email ?? '', password: password ?? '' }).subscribe({
-      next: () => {
-        this.router.navigateByUrl(this.returnUrl);
+    this.authService.login({
+      email: email ?? '',
+      password: password ?? ''
+    }).subscribe({
+
+      next: (response) => {
+
+        const user = response.user;
+
+        if (user.role === 'admin') {
+
+          const destination = this.returnUrl.startsWith('/admin')
+            ? this.returnUrl
+            : '/admin/overview';
+
+          this.router.navigateByUrl(destination);
+
+        } else {
+
+          const destination = this.returnUrl.startsWith('/dashboard')
+            ? this.returnUrl
+            : '/dashboard';
+
+          this.router.navigateByUrl(destination);
+        }
       },
+
       error: (err) => {
         console.error('Login failed:', err);
       }
+
     });
   }
 

@@ -1,0 +1,74 @@
+
+<div class="dashboard-overview">
+
+  <h1>Dashboard</h1>
+
+  <section class="dashboard-welcome">
+
+    <h2>Welcome to Your Dashboard</h2>
+
+    <p *ngIf="!currentUser()">
+      Loading your account information...
+    </p>
+
+    <ng-container *ngIf="currentUser() as user">
+
+      <p>
+        You are logged in as
+        <strong>{{ user.email }}</strong>
+      </p>
+
+      <p>
+        Role: <strong>{{ user.role | titlecase }}</strong>
+      </p>
+
+      <p>
+        Age:
+        <strong>{{ user.age ?? 'Not provided' }}</strong>
+      </p>
+
+      <p>
+        Account created:
+        <strong>
+          {{ user.createdAt
+            ? (user.createdAt | date:'medium')
+            : 'Not available' }}
+        </strong>
+      </p>
+
+    </ng-container>
+
+    <div class="dashboard-actions">
+
+      <button (click)="openTasks()">
+        Open Tasks
+      </button>
+
+      <button
+        (click)="verifySession()"
+        [disabled]="sessionChecking()">
+        {{ sessionChecking() ? 'Checking...' : 'Verify Session' }}
+      </button>
+
+    </div>
+
+    <p *ngIf="sessionMessage()">
+      {{ sessionMessage() }}
+    </p>
+
+  </section>
+
+  <section class="authentication-status">
+
+    <h3>Your Authentication Status</h3>
+
+    <ul>
+      <li>✓ JWT Token stored in reactive Signal memory</li>
+      <li>✓ Email verification completed</li>
+      <li>✓ Protected routes enforced by Auth and Admin Guards</li>
+      <li>✓ Automatic Bearer token attachment via Interceptor</li>
+    </ul>
+
+  </section>
+
+</div>

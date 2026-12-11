@@ -1,0 +1,281 @@
+
+<div class="task-page">
+
+  <header class="page-header">
+    <div>
+      <h1>Task Management</h1>
+      <p>Create, organize, update, and monitor your tasks.</p>
+    </div>
+
+    <div class="header-actions">
+
+      <button class="btn-primary" (click)="openCreateForm()">
+        + Create New Task
+      </button>
+
+      <button
+        class="btn-primary"
+        (click)="summarizeTasks()"
+        [disabled]="summaryLoading || loading">
+        {{ summaryLoading ? 'Generating Summary...' : 'Summarize with AI' }}
+      </button>
+
+      <button
+        class="btn-secondary"
+        (click)="refreshTasks()"
+        [disabled]="loading">
+        {{ loading ? 'Refreshing...' : '↻ Refresh' }}
+      </button>
+
+    </div>
+  </header>
+
+  @if (successMessage) {
+    <div class="alert success">{{ successMessage }}</div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert error">{{ errorMessage }}</div>
+  }
+
+  <!-- AI Summary -->
+  @if (showSummary) {
+    <section class="ai-summary-section">
+      <div class="ai-summary-header">
+        <div>
+          <h2>AI Task Summary</h2>
+          <p>Generated analysis of your active tasks.</p>
+        </div>
+
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="closeSummary()">
+          Close
+        </button>
+      </div>
+
+      <div class="ai-summary-content">
+        {{ aiSummary }}
+      </div>
+    </section>
+  }
+
+  <!-- Task Filters -->
+  <section class="filter-section">
+    <div class="filter-group search-group">
+      <label>Search Tasks</label>
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        (keyup.enter)="applyFilters()"
+        placeholder="Search task title or description..."
+      />
+    </div>
+
+    <div class="filter-group">
+      <label>Status</label>
+      <select [(ngModel)]="selectedStatus">
+        <option value="">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="done">Done</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>Priority</label>
+      <select [(ngModel)]="selectedPriority">
+        <option value="">All Priorities</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button class="btn-primary" (click)="applyFilters()">
+        Search
+      </button>
+
+      <button class="btn-secondary" (click)="clearFilters()">
+        Clear
+      </button>
+    </div>
+  </section>
+
+  <!-- Task Form -->
+  @if (showForm) {
+    <section class="form-section">
+      <h2>{{ isEditing ? 'Edit Task' : 'Create New Task' }}</h2>
+
+      <form (ngSubmit)="saveTask()">
+
+        <div class="form-group">
+          <label>Task Title *</label>
+          <input
+            type="text"
+            name="title"
+            [(ngModel)]="formData.title"
+            placeholder="Enter task title"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea
+            name="description"
+            [(ngModel)]="formData.description"
+            placeholder="Enter task description"
+            rows="4"
+          ></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Priority</label>
+            <select
+              name="priority"
+              [(ngModel)]="formData.priority"
+            >
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Status</label>
+            <select
+              name="status"
+              [(ngModel)]="formData.status"
+            >
+              <option value="pending">Pending</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Due Date</label>
+          <input
+            type="date"
+            name="dueDate"
+            [(ngModel)]="formData.dueDate"
+          />
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="submit"
+            class="btn-primary"
+            [disabled]="saving"
+          >
+            {{ saving ? 'Saving...' : (isEditing ? 'Update Task' : 'Create Task') }}
+          </button>
+
+          <button
+            type="button"
+            class="btn-secondary"
+            (click)="cancelForm()"
+          >
+            Cancel
+          </button>
+        </div>
+
+      </form>
+    </section>
+  }
+
+  <!-- Tasks Table -->
+  <section class="tasks-section">
+
+    <div class="section-heading">
+      <h2>All Tasks</h2>
+      <span>{{ tasks.length }} task(s)</span>
+    </div>
+
+    @if (loading) {
+      <div class="empty-state">
+        Loading tasks...
+      </div>
+    }
+
+    @if (!loading && tasks.length === 0) {
+      <div class="empty-state">
+        <h3>No tasks found</h3>
+        <p>Create a new task or adjust your search filters.</p>
+      </div>
+    }
+
+    @if (!loading && tasks.length > 0) {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Due Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (task of tasks; track task.id) {
+              <tr>
+                <td>
+                  <strong>{{ task.title }}</strong>
+                  <small>{{ task.description || 'No description' }}</small>
+                </td>
+
+                <td>
+                  <span class="priority" [ngClass]="task.priority">
+                    {{ task.priority | titlecase }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="status" [ngClass]="task.status">
+                    {{ task.status | titlecase }}
+                  </span>
+                </td>
+
+                <td>
+                  {{ task.dueDate ? (task.dueDate | date:'mediumDate') : 'No due date' }}
+                </td>
+
+                <td>
+                  <div class="action-buttons">
+                    <button
+                      class="btn-edit"
+                      (click)="openEditForm(task)"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      class="btn-status"
+                      (click)="toggleStatus(task)"
+                    >
+                      {{ task.status === 'pending' ? 'Complete' : 'Reopen' }}
+                    </button>
+
+                    <button
+                      class="btn-delete"
+                      (click)="deleteTask(task)"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+  </section>
+
+</div>

@@ -1,0 +1,143 @@
+
+<div class="role-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Role Management</h1>
+      <p>Manage user roles and control access to system features.</p>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon admin-icon">🛡️</div>
+      <div>
+        <h3>System Roles</h3>
+        <h2>{{ roles.length }}</h2>
+        <p>Available roles</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon user-icon">👥</div>
+      <div>
+        <h3>Total Users</h3>
+        <h2>{{ totalUsers }}</h2>
+        <p>Assigned to roles</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section-header">
+    <div>
+      <h2>System Roles</h2>
+      <p>View roles and their assigned permissions.</p>
+    </div>
+  </div>
+
+  <div class="roles-grid">
+
+    @for (role of roles; track role.id) {
+      <div class="role-card">
+
+        <div class="role-card-header">
+          <div class="role-icon"
+               [class.admin-role]="role.id === 'admin'"
+               [class.regular-role]="role.id === 'user'">
+            {{ role.id === 'admin' ? '🛡️' : '👤' }}
+          </div>
+
+          <span class="role-badge"
+                [class.admin-badge]="role.id === 'admin'"
+                [class.user-badge]="role.id === 'user'">
+            {{ role.id === 'admin' ? 'Admin' : 'User' }}
+          </span>
+        </div>
+
+        <h3>{{ role.name }}</h3>
+        <p class="role-description">{{ role.description }}</p>
+
+        <div class="role-users">
+          <span>👥 Assigned Users</span>
+          <strong>{{ role.users }}</strong>
+        </div>
+
+        <div class="permission-preview">
+          <h4>Permissions</h4>
+
+          @for (permission of role.permissions; track permission.name) {
+            <div class="permission-item">
+              <span>{{ permission.name }}</span>
+
+              <span [class.enabled]="permission.enabled"
+                    [class.disabled]="!permission.enabled">
+                {{ permission.enabled ? 'Allowed' : 'Denied' }}
+              </span>
+            </div>
+          }
+        </div>
+
+        <button class="edit-button"
+                (click)="openPermissions(role)">
+          Edit Permissions
+        </button>
+
+      </div>
+    }
+
+  </div>
+
+  @if (selectedRole) {
+    <div class="modal-backdrop" (click)="closePermissions()">
+
+      <div class="permission-modal" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+          <div>
+            <h2>Edit Permissions</h2>
+            <p>{{ selectedRole.name }}</p>
+          </div>
+
+          <button class="close-button" (click)="closePermissions()">×</button>
+        </div>
+
+        <div class="modal-body">
+          @for (permission of selectedRole.permissions; track permission.name) {
+            <div class="permission-setting">
+
+              <div>
+                <strong>{{ permission.name }}</strong>
+                <p>{{ permission.description }}</p>
+              </div>
+
+              <label class="switch">
+                <input
+                  type="checkbox"
+                  [checked]="permission.enabled"
+                  (change)="togglePermission(permission)">
+                <span class="slider"></span>
+              </label>
+
+            </div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button class="cancel-button" (click)="closePermissions()">
+            Cancel
+          </button>
+
+          <button class="save-button" (click)="savePermissions()">
+            Save Changes
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  }
+
+</div>
+

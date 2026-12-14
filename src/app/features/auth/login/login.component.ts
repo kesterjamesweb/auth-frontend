@@ -1,14 +1,26 @@
 
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  Validators
+} from '@angular/forms';
+import {
+  Router,
+  RouterLink,
+  ActivatedRoute
+} from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterLink
+  ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })
@@ -30,7 +42,8 @@ export class LoginComponent implements OnInit {
   error = this.authService.error;
 
   ngOnInit(): void {
-    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '';
+    this.returnUrl =
+      this.route.snapshot.queryParams['returnUrl'] || '';
   }
 
   onSubmit(): void {
@@ -51,7 +64,11 @@ export class LoginComponent implements OnInit {
 
         const user = response.user;
 
-        if (user.role === 'admin') {
+        console.log('LOGIN RESPONSE:', response);
+        console.log('LOGGED-IN USER:', user);
+        console.log('USER ROLE:', user?.role);
+
+        if (user?.role === 'admin') {
 
           const destination = this.returnUrl.startsWith('/admin')
             ? this.returnUrl
@@ -59,13 +76,17 @@ export class LoginComponent implements OnInit {
 
           this.router.navigateByUrl(destination);
 
-        } else {
+        } else if (user?.role === 'user') {
 
           const destination = this.returnUrl.startsWith('/dashboard')
             ? this.returnUrl
             : '/dashboard';
 
           this.router.navigateByUrl(destination);
+
+        } else {
+          console.error('Unknown user role:', user?.role);
+          this.authService.logout();
         }
       },
 

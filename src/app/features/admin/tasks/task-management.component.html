@@ -1,6 +1,25 @@
 
 <div class="task-page">
 
+  <!-- Navigation -->
+  <nav class="dashboard-navigation">
+
+    <a
+      routerLink="/dashboard"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }">
+      Overview
+    </a>
+
+    <a
+      routerLink="/tasks"
+      routerLinkActive="active">
+      Tasks
+    </a>
+
+  </nav>
+
+  <!-- Page Header -->
   <header class="page-header">
     <div>
       <h1>Task Management</h1>
@@ -30,6 +49,7 @@
     </div>
   </header>
 
+  <!-- Notifications -->
   @if (successMessage) {
     <div class="alert success">{{ successMessage }}</div>
   }
@@ -63,6 +83,7 @@
 
   <!-- Task Filters -->
   <section class="filter-section">
+
     <div class="filter-group search-group">
       <label>Search Tasks</label>
       <input
@@ -101,11 +122,13 @@
         Clear
       </button>
     </div>
+
   </section>
 
   <!-- Task Form -->
   @if (showForm) {
     <section class="form-section">
+
       <h2>{{ isEditing ? 'Edit Task' : 'Create New Task' }}</h2>
 
       <form (ngSubmit)="saveTask()">
@@ -132,12 +155,12 @@
         </div>
 
         <div class="form-row">
+
           <div class="form-group">
             <label>Priority</label>
             <select
               name="priority"
-              [(ngModel)]="formData.priority"
-            >
+              [(ngModel)]="formData.priority">
               <option value="low">Low</option>
               <option value="medium">Medium</option>
               <option value="high">High</option>
@@ -148,12 +171,12 @@
             <label>Status</label>
             <select
               name="status"
-              [(ngModel)]="formData.status"
-            >
+              [(ngModel)]="formData.status">
               <option value="pending">Pending</option>
               <option value="done">Done</option>
             </select>
           </div>
+
         </div>
 
         <div class="form-group">
@@ -166,24 +189,25 @@
         </div>
 
         <div class="form-actions">
+
           <button
             type="submit"
             class="btn-primary"
-            [disabled]="saving"
-          >
+            [disabled]="saving">
             {{ saving ? 'Saving...' : (isEditing ? 'Update Task' : 'Create Task') }}
           </button>
 
           <button
             type="button"
             class="btn-secondary"
-            (click)="cancelForm()"
-          >
+            (click)="cancelForm()">
             Cancel
           </button>
+
         </div>
 
       </form>
+
     </section>
   }
 
@@ -209,7 +233,9 @@
     }
 
     @if (!loading && tasks.length > 0) {
+
       <div class="table-wrapper">
+
         <table>
           <thead>
             <tr>
@@ -222,8 +248,10 @@
           </thead>
 
           <tbody>
+
             @for (task of tasks; track task.id) {
               <tr>
+
                 <td>
                   <strong>{{ task.title }}</strong>
                   <small>{{ task.description || 'No description' }}</small>
@@ -247,32 +275,34 @@
 
                 <td>
                   <div class="action-buttons">
+
                     <button
                       class="btn-edit"
-                      (click)="openEditForm(task)"
-                    >
+                      (click)="openEditForm(task)">
                       Edit
                     </button>
 
                     <button
                       class="btn-status"
-                      (click)="toggleStatus(task)"
-                    >
+                      (click)="toggleStatus(task)">
                       {{ task.status === 'pending' ? 'Complete' : 'Reopen' }}
                     </button>
 
                     <button
                       class="btn-delete"
-                      (click)="deleteTask(task)"
-                    >
+                      (click)="deleteTask(task)">
                       Delete
                     </button>
+
                   </div>
                 </td>
+
               </tr>
             }
+
           </tbody>
         </table>
+
       </div>
     }
 

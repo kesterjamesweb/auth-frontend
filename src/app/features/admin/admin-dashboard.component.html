@@ -1,8 +1,36 @@
 
 <div class="dashboard-overview">
 
-  <h1>Dashboard</h1>
+  <header class="dashboard-header">
+    <h1>Dashboard</h1>
 
+    <div class="dashboard-user" *ngIf="currentUser() as user">
+      <span>{{ user.name }} · {{ user.role | titlecase }}</span>
+      <button (click)="logout()" class="btn-logout">
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="dashboard-navigation">
+
+    <a
+      routerLink="/dashboard"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }">
+      Overview
+    </a>
+
+    <a
+      routerLink="/tasks"
+      routerLinkActive="active">
+      Tasks
+    </a>
+
+  </nav>
+
+  <!-- Dashboard Overview -->
   <section class="dashboard-welcome">
 
     <h2>Welcome to Your Dashboard</h2>
@@ -58,6 +86,7 @@
 
   </section>
 
+  <!-- Authentication Status -->
   <section class="authentication-status">
 
     <h3>Your Authentication Status</h3>

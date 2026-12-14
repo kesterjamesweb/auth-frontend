@@ -1,9 +1,9 @@
-
 import { Routes } from '@angular/router';
 
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { adminGuard } from './core/guards/admin.guard';
+import { userDashboardGuard } from './core/guards/user-dashboard.guard';
 
 export const routes: Routes = [
 
@@ -91,10 +91,19 @@ export const routes: Routes = [
   // REGULAR USER DASHBOARD
   {
     path: 'dashboard',
-    canActivate: [authGuard],
+    canActivate: [authGuard, userDashboardGuard],
     loadComponent: () =>
       import('./features/dashboard/dashboard.component')
         .then(m => m.DashboardComponent)
+  },
+
+  // REGULAR USER TASKS (Added)
+  {
+    path: 'tasks',
+    canActivate: [authGuard, userDashboardGuard],
+    loadComponent: () =>
+      import('./features/admin/tasks/task-management.component')
+        .then(m => m.TaskManagementComponent)
   },
 
   // DEFAULT ROUTE

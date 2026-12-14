@@ -1,8 +1,24 @@
 
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectorRef
+} from '@angular/core';
+
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient, HttpParams } from '@angular/common/http';
+
+import {
+  HttpClient,
+  HttpParams
+} from '@angular/common/http';
+
+import {
+  RouterLink,
+  RouterLinkActive
+} from '@angular/router';
+
 import { environment } from '../../../../environments/environment';
 
 interface Task {
@@ -45,7 +61,12 @@ interface AISummaryResponse {
 @Component({
   selector: 'app-task-management',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    RouterLinkActive
+  ],
   templateUrl: './task-management.component.html',
   styleUrl: './task-management.component.css'
 })
@@ -359,7 +380,8 @@ export class TaskManagementComponent implements OnInit {
 
   // Change task status
   toggleStatus(task: Task): void {
-    const newStatus = task.status === 'pending' ? 'done' : 'pending';
+    const newStatus =
+      task.status === 'pending' ? 'done' : 'pending';
 
     this.http.put(`${this.apiUrl}/${task.id}`, {
       status: newStatus
